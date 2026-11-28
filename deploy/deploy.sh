@@ -105,9 +105,20 @@ if [ "$USAR_FRONT" -eq 1 ]; then
 fi
 
 # ---------------------------------------------------------------- serviços
-passo "Recarregando PHP-FPM ($PHP_FPM_SERVICE) e Nginx"
+passo "Recarregando PHP-FPM ($PHP_FPM_SERVICE)"
 sudo systemctl reload "$PHP_FPM_SERVICE"
-sudo nginx -t
-sudo systemctl reload nginx
+
+# Recarrega o servidor web em uso (Caddy ou Nginx), validando a configuração antes.
+if systemctl is-active --quiet caddy; then
+  passo "Recarregando Caddy"
+  sudo caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile
+  sudo systemctl reload caddy
+elif systemctl is-active --quiet nginx; then
+  passo "Recarregando Nginx"
+  sudo nginx -t
+  sudo systemctl reload nginx
+else
+  echo "Nenhum servidor web ativo (caddy ou nginx) encontrado: nada a recarregar."
+fi
 
 passo "Deploy concluído"

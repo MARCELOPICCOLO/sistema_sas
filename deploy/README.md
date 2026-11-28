@@ -1,6 +1,6 @@
 # Deploy do Prumo numa VPS (sem Docker)
 
-Front e API ficam no mesmo domínio, atrás de um único Nginx:
+Front e API ficam no mesmo domínio, atrás de um único servidor web (Caddy ou Nginx):
 
 ```
 https://seudominio.com.br/        → front (frontend/dist)
@@ -11,8 +11,11 @@ Arquivos desta pasta:
 
 | Arquivo | Para quê |
 |---|---|
-| `nginx-prumo.conf` | Site do Nginx (front + API). |
-| `deploy.sh` | Atualiza tudo depois da primeira instalação. |
+| `Caddyfile-prumo` | Site no **Caddy** (front + API, HTTPS automático). Use se a VPS já tem Caddy. |
+| `nginx-prumo.conf` | Site no **Nginx** (front + API). Use se a VPS não tem outro servidor web. |
+| `deploy.sh` | Atualiza tudo depois da primeira instalação; recarrega o Caddy ou o Nginx, o que estiver ativo. |
+
+> **Use só um servidor web.** Se a VPS já tem Caddy (ou outro) nas portas 80/443, não instale o Nginx: acrescente o bloco do `Caddyfile-prumo` ao `/etc/caddy/Caddyfile` e pule o passo 5 deste guia. Nesse caso, o `certbot` também não é necessário.
 
 Os comandos abaixo são para **Ubuntu 24.04 LTS** (o PHP 8.3 vem dos repositórios padrão) e consideram que o **MySQL já está instalado** na VPS. Troque `seudominio.com.br` pelo seu domínio.
 

@@ -1,0 +1,44 @@
+# Prumo no Caddy: front (React) e API (Laravel) no mesmo endereço.
+#
+# Acrescente este bloco ao FINAL de /etc/caddy/Caddyfile, sem alterar os
+# sites que já existem, e troque "prumo.exemplo.duckdns.org" pelo endereço
+# do Prumo. O Caddy gera e renova o HTTPS sozinho.
+#
+# O Caddy precisa acessar o socket do PHP-FPM (dono: www-data):
+#   usermod -aG www-data caddy && systemctl restart caddy
+#
+# Para validar e aplicar depois de editar:
+#   caddy validate --config /etc/caddy/Caddyfile && systemctl reload caddy
+
+prumo.exemplo.duckdns.org {
+	encode gzip
+
+	header {
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		-Server
+	}
+
+	# API -> Laravel (PHP-FPM). Só o index.php é executado; nenhum arquivo
+	# do backend (como o .env) é servido.
+	handle /api/* {
+		root * /var/www/prumo/backend/public
+		php_fastcgi unix//run/php/php8.3-fpm.sock
+	}
+
+	# Front: arquivos do build; rotas do React caem no index.html.
+	handle {
+		root * /var/www/prumo/frontend/dist
+
+		# Arquivos com hash no nome podem ficar em cache; o resto não,
+		# para cada deploy aparecer na hora.
+		@assets path /assets/*
+		header @assets Cache-Control "public, max-age=31536000, immutable"
+		@pagina not path /assets/*
+		header @pagina Cache-Control "no-cache"
+
+		try_files {path} /index.html
+		file_server
+	}
+}
