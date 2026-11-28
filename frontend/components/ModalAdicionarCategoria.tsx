@@ -168,7 +168,7 @@ export const ModalAdicionarCategoria: React.FC<
               borderRadius: 10,
               border: "none",
               background: "var(--primary)",
-              color: "#fff",
+              color: "var(--on-primary)",
               fontWeight: 700,
               cursor: "pointer",
             }}

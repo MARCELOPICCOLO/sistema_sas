@@ -683,7 +683,7 @@ export default function GestaoRelatorios() {
                     alignItems: "center",
                     gap: 6,
                     fontSize: "var(--fs-2xs)",
-                    color: "var(--primary)",
+                    color: "var(--primary-text)",
                   }}
                 >
                   <span

@@ -20,7 +20,7 @@ trait MontaPlanilhaModelo
     private function novaPlanilha(string $titulo): Spreadsheet
     {
         $planilha = new Spreadsheet();
-        $planilha->getProperties()->setTitle($titulo)->setCreator('Nexo');
+        $planilha->getProperties()->setTitle($titulo)->setCreator('Prumo');
 
         return $planilha;
     }

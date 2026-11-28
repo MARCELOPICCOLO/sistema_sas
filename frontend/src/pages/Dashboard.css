@@ -103,7 +103,7 @@
   display: grid;
   place-items: center;
   font-size: var(--fs-md);
-  color: var(--primary);
+  color: var(--primary-text);
   background: var(--primary-soft);
 }
 
@@ -142,7 +142,7 @@
 .dash-tile__go {
   flex-shrink: 0;
   font-size: var(--fs-sm);
-  color: var(--primary);
+  color: var(--primary-text);
   transition: transform 0.15s;
 }
 
@@ -202,7 +202,7 @@
   display: grid;
   place-items: center;
   font-size: var(--fs-lg);
-  color: var(--primary);
+  color: var(--primary-text);
   background: var(--primary-soft);
 }
 

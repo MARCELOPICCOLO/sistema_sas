@@ -36,6 +36,7 @@ class Order extends Model
         'total' => 'decimal:2',
         'order_date' => 'date:Y-m-d',
         'closed_at' => 'datetime',
+        'stock_deducted_at' => 'datetime',
         'sales_point_id' => 'integer',
         'command_number' => 'integer',
     ];

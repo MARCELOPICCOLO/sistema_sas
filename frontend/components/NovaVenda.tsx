@@ -17,6 +17,7 @@ import {
   faPenToSquare,
   faFloppyDisk,
   faSave,
+  faBan,
 } from "@fortawesome/free-solid-svg-icons";
 import { ModalFinalizarVenda } from "../components/ModalFinalizarVenda";
 import { notify, confirmar } from "../src/feedback";
@@ -29,6 +30,8 @@ interface Produto {
   product_code?: string;
   price: number;
   category_id: number;
+  /** Unidades em estoque (a venda é bloqueada acima disso). */
+  estoque?: number;
 }
 
 interface Categoria {
@@ -67,6 +70,8 @@ interface NovaVendaProps {
   onVoltar?: () => void;
   onAtualizarComanda?: (dados: Partial<Comanda>) => void;
   onFinalizar?: () => void;
+  /** Chamado depois que a comanda é cancelada (volta para a lista). */
+  onCancelada?: () => void;
 }
 
 interface VendaModal {
@@ -122,6 +127,7 @@ export default function NovaVenda({
   onVoltar,
   onAtualizarComanda,
   onFinalizar,
+  onCancelada,
 }: NovaVendaProps) {
   // ============================================================
   // 📦 ESTADOS DOS PRODUTOS
@@ -289,6 +295,7 @@ export default function NovaVenda({
           product_code: product.product_code ?? undefined,
           price: Number(product.price),
           category_id: product.category?.id ?? 0,
+          estoque: Number(product.quantity) || 0,
         }));
 
         setProdutos(produtosNormalizados);
@@ -764,6 +771,12 @@ export default function NovaVenda({
       return;
     }
 
+    if ((produto.estoque ?? 0) <= 0) {
+      notify(`"${produto.name}" está sem estoque.`, "warning");
+
+      return;
+    }
+
     setProdutoSelecionado(produto);
 
     setQuantidadeItem(1);
@@ -798,6 +811,15 @@ export default function NovaVenda({
 
     if (!Number.isInteger(quantidade) || quantidade < 1) {
       notify("Informe uma quantidade válida.");
+
+      return;
+    }
+
+    if (quantidade > (produtoSelecionado.estoque ?? Infinity)) {
+      notify(
+        `Estoque insuficiente: há ${produtoSelecionado.estoque ?? 0} unidade(s) de "${produtoSelecionado.name}".`,
+        "warning",
+      );
 
       return;
     }
@@ -1129,6 +1151,59 @@ export default function NovaVenda({
   };
 
   // ============================================================
+  // 🚫 CANCELAR COMANDA (só comandas abertas)
+  // ============================================================
+
+  const podeCancelar = !somenteLeitura && comanda.status === "aberta";
+  const [cancelando, setCancelando] = useState(false);
+
+  const cancelarComanda = async () => {
+    if (!podeCancelar || cancelando) {
+      return;
+    }
+
+    const aviso =
+      carrinho.length > 0
+        ? `Cancelar o pedido #${comanda.numero}? Os ${carrinho.length} item(ns) lançados não serão cobrados e o pedido não poderá ser reaberto.`
+        : `Cancelar o pedido #${comanda.numero}? Ele não poderá ser reaberto.`;
+
+    if (!(await confirmar(aviso))) {
+      return;
+    }
+
+    setCancelando(true);
+
+    try {
+      const token = localStorage.getItem("auth_token");
+
+      await axios.delete(`${API_URL}/orders/${comanda.id}`, {
+        headers: {
+          Authorization: token ? `Bearer ${token}` : "",
+          Accept: "application/json",
+        },
+      });
+
+      notify(`Pedido #${comanda.numero} cancelado.`, "success");
+
+      if (onCancelada) {
+        onCancelada();
+      } else if (onVoltar) {
+        onVoltar();
+      }
+    } catch (error: any) {
+      notify(
+        `Não foi possível cancelar o pedido.
+${
+          error?.response?.data?.message || error.message
+        }`,
+        "error",
+      );
+    } finally {
+      setCancelando(false);
+    }
+  };
+
+  // ============================================================
   // 🎨 RENDER
   // ============================================================
 
@@ -1296,6 +1371,34 @@ export default function NovaVenda({
                 gap: 7,
               }}
             >
+              {podeCancelar && (
+                <button
+                  type="button"
+                  onClick={cancelarComanda}
+                  disabled={cancelando}
+                  title="Cancelar este pedido"
+                  style={{
+                    height: 36,
+                    padding: "0 12px",
+                    borderRadius: 8,
+                    border: "1px solid var(--danger-border)",
+                    background: "var(--surface)",
+                    color: "var(--danger)",
+                    cursor: cancelando ? "not-allowed" : "pointer",
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    gap: 6,
+                    fontSize: "var(--fs-xs)",
+                    fontWeight: 600,
+                    opacity: cancelando ? 0.7 : 1,
+                  }}
+                >
+                  <FontAwesomeIcon icon={faBan} style={{ fontSize: "var(--fs-2xs)" }} />
+                  {cancelando ? "Cancelando..." : "Cancelar pedido"}
+                </button>
+              )}
+
               {temItensModificados &&
                 carrinho.length > 0 &&
                 !isComandaFinalizada && (
@@ -1392,7 +1495,7 @@ export default function NovaVenda({
                       borderRadius: 8,
                       border: "1px solid var(--primary)",
                       background: "var(--primary)",
-                      color: "#fff",
+                      color: "var(--on-primary)",
                       cursor: salvando ? "not-allowed" : "pointer",
                       display: "flex",
                       alignItems: "center",
@@ -1433,7 +1536,7 @@ export default function NovaVenda({
                 <FontAwesomeIcon
                   icon={faCartShopping}
                   style={{
-                    color: "var(--primary)",
+                    color: "var(--primary-text)",
                     fontSize: "var(--fs-md)",
                   }}
                 />
@@ -1992,6 +2095,21 @@ export default function NovaVenda({
                               >
                                 {produto.name}
                               </div>
+                              <div
+                                style={{
+                                  marginTop: 2,
+                                  fontSize: "var(--fs-2xs)",
+                                  fontWeight: (produto.estoque ?? 0) > 0 ? 400 : 600,
+                                  color:
+                                    (produto.estoque ?? 0) > 0
+                                      ? "var(--text-subtle)"
+                                      : "var(--danger)",
+                                }}
+                              >
+                                {(produto.estoque ?? 0) > 0
+                                  ? `Estoque: ${produto.estoque}`
+                                  : "Sem estoque"}
+                              </div>
                             </div>
 
                             <div
@@ -2010,7 +2128,7 @@ export default function NovaVenda({
                                 textAlign: "right",
                                 fontSize: "var(--fs-sm)",
                                 fontWeight: 600,
-                                color: "var(--primary)",
+                                color: "var(--primary-text)",
                                 whiteSpace: "nowrap",
                               }}
                             >
@@ -2027,21 +2145,21 @@ export default function NovaVenda({
                               <button
                                 type="button"
                                 onClick={() => adicionarProduto(produto)}
-                                disabled={isComandaFinalizada}
+                                disabled={isComandaFinalizada || (produto.estoque ?? 0) <= 0}
                                 style={{
                                   height: 31,
                                   padding: "0 12px",
                                   borderRadius: 8,
-                                  border: isComandaFinalizada
+                                  border: (isComandaFinalizada || (produto.estoque ?? 0) <= 0)
                                     ? "1px solid var(--border)"
                                     : "1px solid var(--primary-border)",
-                                  background: isComandaFinalizada
+                                  background: (isComandaFinalizada || (produto.estoque ?? 0) <= 0)
                                     ? "var(--surface-3)"
                                     : "var(--primary-soft)",
-                                  color: isComandaFinalizada
+                                  color: (isComandaFinalizada || (produto.estoque ?? 0) <= 0)
                                     ? "var(--text-subtle)"
                                     : "var(--primary-hover)",
-                                  cursor: isComandaFinalizada
+                                  cursor: (isComandaFinalizada || (produto.estoque ?? 0) <= 0)
                                     ? "not-allowed"
                                     : "pointer",
                                   display: "inline-flex",
@@ -2051,7 +2169,7 @@ export default function NovaVenda({
                                   fontSize: "var(--fs-2xs)",
                                   fontWeight: 600,
                                   whiteSpace: "nowrap",
-                                  opacity: isComandaFinalizada ? 0.6 : 1,
+                                  opacity: isComandaFinalizada || (produto.estoque ?? 0) <= 0 ? 0.6 : 1,
                                 }}
                               >
                                 <FontAwesomeIcon
@@ -2120,7 +2238,7 @@ export default function NovaVenda({
                   <FontAwesomeIcon
                     icon={faCartShopping}
                     style={{
-                      color: "var(--primary)",
+                      color: "var(--primary-text)",
                       fontSize: "var(--fs-md)",
                     }}
                   />
@@ -2255,7 +2373,7 @@ export default function NovaVenda({
                     height: 54,
                     borderRadius: "50%",
                     background: "var(--primary-soft)",
-                    color: "var(--primary)",
+                    color: "var(--primary-text)",
                     display: "flex",
                     alignItems: "center",
                     justifyContent: "center",
@@ -2380,7 +2498,7 @@ export default function NovaVenda({
                         <strong
                           style={{
                             fontSize: "var(--fs-md)",
-                            color: "var(--primary)",
+                            color: "var(--primary-text)",
                             whiteSpace: "nowrap",
                           }}
                         >
@@ -2491,7 +2609,7 @@ export default function NovaVenda({
                                 height: 28,
                                 border: "none",
                                 background: "var(--surface)",
-                                color: "var(--primary)",
+                                color: "var(--primary-text)",
                                 cursor: "pointer",
                               }}
                               title="Aumentar quantidade"
@@ -2580,7 +2698,7 @@ export default function NovaVenda({
                 <strong
                   style={{
                     fontSize: "var(--fs-2xl)",
-                    color: "var(--primary)",
+                    color: "var(--primary-text)",
                     fontWeight: 700,
                     whiteSpace: "nowrap",
                   }}
@@ -2740,6 +2858,8 @@ export default function NovaVenda({
                     }}
                   >
                     {produtoSelecionado.name}
+                    {produtoSelecionado.estoque !== undefined &&
+                      ` · ${produtoSelecionado.estoque} em estoque`}
                   </span>
                 </div>
 
@@ -2798,6 +2918,7 @@ export default function NovaVenda({
                     <input
                       type="number"
                       min={1}
+                      max={produtoSelecionado.estoque}
                       step={1}
                       value={quantidadeItem}
                       onChange={(e) =>
@@ -2878,7 +2999,7 @@ export default function NovaVenda({
                   <strong
                     style={{
                       fontSize: "var(--fs-md)",
-                      color: "var(--primary)",
+                      color: "var(--primary-text)",
                     }}
                   >
                     {formatCurrency(
@@ -2925,7 +3046,7 @@ export default function NovaVenda({
                     borderRadius: 8,
                     border: "1px solid var(--primary)",
                     background: salvandoItem ? "var(--primary-border)" : "var(--primary)",
-                    color: "#fff",
+                    color: "var(--on-primary)",
                     cursor: salvandoItem ? "not-allowed" : "pointer",
                     fontSize: "var(--fs-2xs)",
                     fontWeight: 600,

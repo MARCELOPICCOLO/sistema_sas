@@ -184,7 +184,7 @@
   place-items: center;
   font-size: var(--fs-xs);
   font-weight: 700;
-  color: var(--primary);
+  color: var(--primary-text);
   background: var(--primary-soft);
 }
 
@@ -237,7 +237,7 @@
 }
 
 .emp-actions button:hover:not(:disabled) {
-  color: var(--primary);
+  color: var(--primary-text);
   background: var(--primary-soft);
 }
 

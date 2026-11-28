@@ -6,6 +6,7 @@ use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\Product;
 use App\Services\CurrentCompany;
+use App\Services\OrderStock;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -49,6 +50,10 @@ class OrderItemController extends Controller
             ], 422);
         }
 
+        if ($erro = OrderStock::checkItem($order, $product, (int) ($data['quantity'] ?? 1))) {
+            return $erro;
+        }
+
         $item = DB::transaction(function () use ($order, $product, $data) {
             $item = $order->items()->create([
                 'product_id' => $product->id,
@@ -88,6 +93,12 @@ class OrderItemController extends Controller
 
         if (!$order->isEditable()) {
             return response()->json(['message' => 'Esta venda já foi finalizada.'], 422);
+        }
+
+        // Só confere o estoque quando a quantidade aumenta (diminuir sempre é permitido).
+        if ((int) $data['quantity'] > (int) $item->quantity && $item->product
+            && $erro = OrderStock::checkItem($order, $item->product, (int) $data['quantity'], $item->id)) {
+            return $erro;
         }
 
         DB::transaction(function () use ($item, $order, $data) {

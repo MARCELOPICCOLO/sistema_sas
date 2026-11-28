@@ -285,7 +285,7 @@ export const ModalFinalizarVenda: React.FC<ModalFinalizarVendaProps> = ({
             <strong
               style={{
                 fontSize: "var(--fs-2xl)",
-                color: "var(--primary)",
+                color: "var(--primary-text)",
                 fontWeight: 700,
               }}
             >
@@ -374,7 +374,7 @@ export const ModalFinalizarVenda: React.FC<ModalFinalizarVendaProps> = ({
                         icon={faCheck}
                         style={{
                           fontSize: "var(--fs-2xs)",
-                          color: "var(--primary)",
+                          color: "var(--primary-text)",
                         }}
                       />
                     )}
@@ -468,7 +468,7 @@ export const ModalFinalizarVenda: React.FC<ModalFinalizarVendaProps> = ({
                     padding: "9px 11px",
                     background: "var(--primary-soft)",
                     borderRadius: 8,
-                    color: "var(--primary-hover)",
+                    color: "var(--primary-text)",
                   }}
                 >
                   <span
@@ -588,7 +588,7 @@ export const ModalFinalizarVenda: React.FC<ModalFinalizarVendaProps> = ({
               borderRadius: 8,
               border: "none",
               background: pagamentoValido ? "var(--primary)" : "var(--border)",
-              color: pagamentoValido ? "#fff" : "var(--text-subtle)",
+              color: pagamentoValido ? "var(--on-primary)" : "var(--text-subtle)",
               cursor: pagamentoValido ? "pointer" : "not-allowed",
               fontSize: "var(--fs-xs)",
               fontWeight: 600,

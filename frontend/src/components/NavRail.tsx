@@ -3,13 +3,13 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
   faChevronLeft,
   faChevronRight,
-  faHouse,
   faRightFromBracket,
 } from "@fortawesome/free-solid-svg-icons";
 import { NavLink } from "react-router-dom";
 
 import { ROLE_LABEL, type SessionUser } from "../auth/session";
 import { modulosDoUsuario } from "../modules";
+import { useRailActionsContext } from "./railActions";
 
 interface NavRailProps {
   user: SessionUser;
@@ -35,11 +35,13 @@ const lerPreferencia = () => {
 };
 
 /**
- * Barra lateral dos módulos: ícones em "blocos" claros sobre a cor da marca.
- * A aba na borda expande a barra para mostrar o nome de cada módulo.
+ * Barra lateral única: no dashboard lista os módulos; dentro de um módulo,
+ * mostra as operações dele. A volta ao dashboard é pelo logo da navbar.
+ * A aba na borda expande a barra para mostrar os nomes.
  */
 export default function NavRail({ user, onLogout }: NavRailProps) {
   const [expandida, setExpandida] = useState(lerPreferencia);
+  const { acoes } = useRailActionsContext();
 
   const nome = user.full_name || user.username;
   const papel = user.is_master ? "Master da plataforma" : user.role ? ROLE_LABEL[user.role] : "Usuário";
@@ -54,29 +56,58 @@ export default function NavRail({ user, onLogout }: NavRailProps) {
       return !atual;
     });
 
-  const itens = [
-    { chave: "inicio", path: "/", titulo: "Início", icon: faHouse, end: true },
-    ...modulosDoUsuario(user).map((m) => ({ chave: m.slug, path: m.path, titulo: m.titulo, icon: m.icon, end: false })),
-  ];
+  const modulos = modulosDoUsuario(user);
 
   return (
     <aside className={`rail${expandida ? " is-expanded" : ""}`} aria-label="Navegação principal">
       <nav className="rail__nav">
-        {itens.map((item) => (
-          <NavLink
-            key={item.chave}
-            to={item.path}
-            end={item.end}
-            className={({ isActive }) => `rail__item${isActive ? " is-active" : ""}`}
-            data-label={item.titulo}
-            aria-label={item.titulo}
-          >
-            <span className="rail__tile">
-              <FontAwesomeIcon icon={item.icon} />
-            </span>
-            <span className="rail__label">{item.titulo}</span>
-          </NavLink>
-        ))}
+        {acoes ? (
+          <>
+            <div className="rail__item is-active is-static" data-label={acoes.title}>
+              <span className="rail__tile">
+                <FontAwesomeIcon icon={acoes.icon} />
+              </span>
+              <span className="rail__label">
+                <strong>{acoes.title}</strong>
+                {acoes.subtitle && <small>{acoes.subtitle}</small>}
+              </span>
+            </div>
+            <span className="rail__divider" aria-hidden />
+            {acoes.items.map((item) => (
+              <button
+                key={item.id}
+                className="rail__item"
+                onClick={item.onClick}
+                data-label={item.label}
+                aria-label={item.label}
+              >
+                <span className="rail__tile">
+                  <FontAwesomeIcon icon={item.icon} />
+                </span>
+                <span className="rail__label">
+                  <strong>{item.label}</strong>
+                  {item.description && <small>{item.description}</small>}
+                </span>
+              </button>
+            ))}
+            {acoes.footer && <div className="rail__note">{acoes.footer}</div>}
+          </>
+        ) : (
+          modulos.map((m) => (
+            <NavLink
+              key={m.slug}
+              to={m.path}
+              className={({ isActive }) => `rail__item${isActive ? " is-active" : ""}`}
+              data-label={m.titulo}
+              aria-label={m.titulo}
+            >
+              <span className="rail__tile">
+                <FontAwesomeIcon icon={m.icon} />
+              </span>
+              <span className="rail__label">{m.titulo}</span>
+            </NavLink>
+          ))
+        )}
       </nav>
 
       <div className="rail__footer">

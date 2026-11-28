@@ -32,7 +32,7 @@ export function ResumoEquipe({ usuarios }: ResumoEquipeProps) {
         <div
           style={{
             ...valueStyle,
-            color: "var(--primary)",
+            color: "var(--primary-text)",
           }}
         >
           {ativos}

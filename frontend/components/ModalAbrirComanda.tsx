@@ -298,7 +298,7 @@ export const ModalAbrirComanda: React.FC<ModalAbrirComandaProps> = ({
                 borderRadius: 8,
                 border: "none",
                 background: loading ? "var(--border-strong)" : "var(--primary)",
-                color: "#fff",
+                color: "var(--on-primary)",
                 fontSize: "var(--fs-xs)",
                 fontWeight: 600,
                 cursor: loading ? "not-allowed" : "pointer",

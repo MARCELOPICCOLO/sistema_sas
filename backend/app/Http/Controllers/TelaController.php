@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Tela;
+use App\Services\CurrentCompany;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -155,10 +156,18 @@ class TelaController extends Controller
      * de usuários/equipes para carregar as telas
      * disponíveis para atribuição.
      */
+    /**
+     * Telas ativas que o usuário pode conceder na gestão de equipe:
+     * todas para administradores; para usuários comuns, só as que ele já tem.
+     */
     public function ativas(): JsonResponse
     {
         $telas = Tela::query()
             ->where('ativo', true)
+            ->when(!CurrentCompany::isAdmin(), fn ($q) => $q->whereIn(
+                'id',
+                auth('api')->user()->telas()->pluck('telas.id')
+            ))
             ->orderBy('nome')
             ->get();
 

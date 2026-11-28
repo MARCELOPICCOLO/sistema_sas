@@ -53,8 +53,8 @@
   display: grid;
   place-items: center;
   font-size: var(--fs-xl);
-  color: #fff;
-  background: linear-gradient(135deg, #60a5fa 0%, #2563eb 55%, #1d4ed8 100%);
+  color: #1f2937;
+  background: linear-gradient(135deg, #a9cbed 0%, #7fb0e0 55%, #5b9bd5 100%);
   box-shadow: 0 8px 24px rgba(59, 130, 246, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.2);
 }
 
@@ -392,8 +392,8 @@
     height: 48px;
     margin-bottom: 18px;
     border-radius: 14px;
-    color: #fff;
+    color: #1f2937;
     font-size: var(--fs-2xl);
-    background: linear-gradient(135deg, #60a5fa 0%, #2563eb 55%, #1d4ed8 100%);
+    background: linear-gradient(135deg, #a9cbed 0%, #7fb0e0 55%, #5b9bd5 100%);
   }
 }

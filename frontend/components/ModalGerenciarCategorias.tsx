@@ -88,7 +88,7 @@ export const ModalGerenciarCategorias: React.FC<
             style={{
               padding: "6px 12px",
               background: "var(--primary)",
-              color: "#fff",
+              color: "var(--on-primary)",
               border: "none",
               borderRadius: 8,
               cursor: "pointer",
@@ -162,7 +162,7 @@ export const ModalGerenciarCategorias: React.FC<
                     style={{
                       padding: "6px 12px",
                       background: "var(--primary)",
-                      color: "#fff",
+                      color: "var(--on-primary)",
                       border: "none",
                       borderRadius: 8,
                       cursor: "pointer",

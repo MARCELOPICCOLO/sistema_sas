@@ -15,6 +15,7 @@ import {
 import { SidebarEquipe } from "../../components/SidebarEquipe";
 import TabelaGestaoEquipe from "../../components/TabelaGestaoEquipe";
 import { ModalUsuario } from "../../components/ModalUsuario";
+import { USER_KEY } from "../api/axios";
 import { CabecalhoEquipe } from "../../components/CabecalhoEquipe";
 import { ResumoEquipe } from "../../components/ResumoEquipe";
 import { FiltrosEquipe } from "../../components/FiltrosEquipe";
@@ -146,7 +147,7 @@ const GerenciamentoEquipe: React.FC<GerenciamentoEquipeProps> = ({
           transform: "translateX(-50%)",
           zIndex: 100000,
           background: toast.type === "success" ? "var(--primary)" : "var(--danger)",
-          color: "#fff",
+          color: toast.type === "success" ? "var(--on-primary)" : "#fff",
           padding: "10px 20px",
           borderRadius: 10,
           boxShadow: "0 4px 12px rgba(0,0,0,0.15)",
@@ -183,6 +184,17 @@ const GerenciamentoEquipe: React.FC<GerenciamentoEquipeProps> = ({
   // =========================================================
   // ESTADOS
   // =========================================================
+
+  // Perfil de quem está logado: só administradores criam administradores
+  // e trocam a senha de outros usuários (a API também garante isso).
+  const souAdmin = useMemo(() => {
+    try {
+      const sessao = JSON.parse(localStorage.getItem(USER_KEY) || "null");
+      return Boolean(sessao?.is_master) || ["ADMIN", "MASTER"].includes(sessao?.role);
+    } catch {
+      return false;
+    }
+  }, []);
 
   const [busca, setBusca] = useState("");
 
@@ -968,7 +980,7 @@ const GerenciamentoEquipe: React.FC<GerenciamentoEquipeProps> = ({
         <div
           style={{
             display: "grid",
-            gridTemplateColumns: "auto 1fr",
+            gridTemplateColumns: "1fr",
             height: "var(--page-h)",
             background: "var(--bg)",
           }}
@@ -1040,6 +1052,7 @@ const GerenciamentoEquipe: React.FC<GerenciamentoEquipeProps> = ({
           telasSelecionadas={telasSelecionadas}
           carregandoTelas={carregandoTelas}
           onToggleTela={toggleTelaSelecionada}
+          souAdmin={souAdmin}
         />
 
         {renderModalStatus()}
@@ -1096,7 +1109,7 @@ const GerenciamentoEquipe: React.FC<GerenciamentoEquipeProps> = ({
                 icon={faUsers}
                 style={{
                   fontSize: "var(--fs-xl)",
-                  color: "var(--primary)",
+                  color: "var(--primary-text)",
                 }}
               />
             </div>
@@ -1195,7 +1208,7 @@ const GerenciamentoEquipe: React.FC<GerenciamentoEquipeProps> = ({
                   border: "none",
                   borderRadius: 10,
                   cursor: "pointer",
-                  color: "#fff",
+                  color: "var(--on-primary)",
                   marginBottom: 12,
                 }}
               >
@@ -1253,6 +1266,7 @@ const GerenciamentoEquipe: React.FC<GerenciamentoEquipeProps> = ({
           telasSelecionadas={telasSelecionadas}
           carregandoTelas={carregandoTelas}
           onToggleTela={toggleTelaSelecionada}
+          souAdmin={souAdmin}
         />
 
         {renderModalStatus()}

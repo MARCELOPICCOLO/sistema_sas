@@ -49,6 +49,10 @@ class UserController extends Controller
             return $this->forbidden('Somente administradores podem criar usuários administradores.');
         }
 
+        if ($error = $this->guardTelas($validated['telas'] ?? [])) {
+            return $error;
+        }
+
         $usuario = DB::transaction(function () use ($validated, $companyId) {
             $usuario = User::create([
                 'full_name' => $validated['full_name'],
@@ -109,6 +113,20 @@ class UserController extends Controller
         if ($error = $this->guardManagement($usuario, $companyId, $validated['role'])) {
             return $error;
         }
+
+        if (!empty($validated['password']) && !CurrentCompany::isAdmin()) {
+            return $this->forbidden('Somente administradores podem alterar a senha de outros usuários.');
+        }
+
+        if ($error = $this->guardTelas($validated['telas'] ?? [])) {
+            return $error;
+        }
+
+        // Telas que quem edita não pode conceder também não podem ser retiradas por ele.
+        $telasForaDoAlcance = CurrentCompany::isAdmin()
+            ? []
+            : $usuario->telas()->pluck('telas.id')->diff($this->telasConcediveis())->all();
+        $validated['telas'] = array_values(array_unique([...($validated['telas'] ?? []), ...$telasForaDoAlcance]));
 
         DB::transaction(function () use ($usuario, $validated, $companyId) {
             $dados = [
@@ -213,6 +231,30 @@ class UserController extends Controller
 
         if (!CurrentCompany::isAdmin() && ($papelAlvo !== 'USER' || ($novoPapel && $novoPapel !== 'USER'))) {
             return $this->forbidden('Somente administradores podem gerenciar administradores.');
+        }
+
+        return null;
+    }
+
+    /**
+     * IDs das telas que o usuário autenticado pode conceder a outros:
+     * administradores concedem qualquer tela; usuários comuns, só as que já têm.
+     */
+    private function telasConcediveis(): ?\Illuminate\Support\Collection
+    {
+        if (CurrentCompany::isAdmin()) {
+            return null;
+        }
+
+        return Auth::guard('api')->user()->telas()->pluck('telas.id');
+    }
+
+    private function guardTelas(array $telas)
+    {
+        $permitidas = $this->telasConcediveis();
+
+        if ($permitidas !== null && collect($telas)->diff($permitidas)->isNotEmpty()) {
+            return $this->forbidden('Você só pode liberar telas às quais também tem acesso.');
         }
 
         return null;

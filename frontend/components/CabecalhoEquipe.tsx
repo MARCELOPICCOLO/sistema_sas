@@ -36,7 +36,7 @@ export function CabecalhoEquipe({
             height: 44,
             borderRadius: 12,
             background: "var(--primary-soft)",
-            color: "var(--primary)",
+            color: "var(--primary-text)",
             display: "flex",
             alignItems: "center",
             justifyContent: "center",

@@ -458,7 +458,7 @@ export default function GestaoComandas({
       return {
         label: "Aberta",
         background: "var(--primary-soft)",
-        color: "var(--primary)",
+        color: "var(--primary-text)",
       };
     }
 
@@ -523,6 +523,7 @@ export default function GestaoComandas({
 
           voltarParaComandas();
         }}
+        onCancelada={voltarParaComandas}
       />
     );
   }
@@ -604,7 +605,7 @@ export default function GestaoComandas({
               borderRadius: 10,
               border: "1px solid var(--accent)",
               background: "var(--accent)",
-              color: "#fff",
+              color: "var(--on-primary)",
               boxShadow: "0 4px 12px -6px rgba(15, 23, 42, 0.45)",
               cursor: "pointer",
               fontSize: "var(--fs-sm)",
@@ -691,7 +692,7 @@ export default function GestaoComandas({
               <FontAwesomeIcon
                 icon={faCalendarDays}
                 style={{
-                  color: "var(--primary)",
+                  color: "var(--primary-text)",
                   fontSize: "var(--fs-2xs)",
                 }}
               />
@@ -726,7 +727,7 @@ export default function GestaoComandas({
                   borderRadius: 8,
                   border: "1px solid var(--primary-soft)",
                   background: "var(--primary-soft)",
-                  color: "var(--primary-hover)",
+                  color: "var(--primary-text)",
                   cursor: loading ? "not-allowed" : "pointer",
                   fontSize: "var(--fs-2xs)",
                   fontWeight: 600,
@@ -853,7 +854,7 @@ export default function GestaoComandas({
               <FontAwesomeIcon
                 icon={faTableCells}
                 style={{
-                  color: "var(--primary)",
+                  color: "var(--primary-text)",
                   fontSize: "var(--fs-sm)",
                 }}
               />
@@ -1110,7 +1111,7 @@ export default function GestaoComandas({
                           <strong
                             style={{
                               fontSize: "var(--fs-sm)",
-                              color: "var(--primary)",
+                              color: "var(--primary-text)",
                               whiteSpace: "nowrap",
                             }}
                           >
@@ -1169,7 +1170,7 @@ export default function GestaoComandas({
                     padding: "0 6px",
                     borderRadius: 20,
                     background: "var(--primary-soft)",
-                    color: "var(--primary)",
+                    color: "var(--primary-text)",
                     display: "inline-flex",
                     alignItems: "center",
                     justifyContent: "center",
@@ -1221,7 +1222,7 @@ export default function GestaoComandas({
                         style={{
                           fontSize: "var(--fs-xs)",
                           fontWeight: 600,
-                          color: "var(--primary)",
+                          color: "var(--primary-text)",
                         }}
                       >
                         {formatCurrency(comanda.total)}
@@ -1319,7 +1320,7 @@ const filtroButtonStyle = (
     green: {
       border: "var(--primary-border)",
       background: "var(--primary-soft)",
-      color: "var(--primary)",
+      color: "var(--primary-text)",
     },
 
     orange: {

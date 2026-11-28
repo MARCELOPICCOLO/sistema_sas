@@ -6,6 +6,7 @@ import { faLock } from "@fortawesome/free-solid-svg-icons";
 import Login from "./pages/Login";
 import Dashboard from "./pages/Dashboard";
 import NavRail from "./components/NavRail";
+import { RailActionsProvider } from "./components/railActions";
 import Topbar from "./components/Topbar";
 import api, {
   SESSION_EXPIRED_EVENT,
@@ -134,6 +135,7 @@ export default function App() {
   const permitidos = new Set(user.telas.map((t) => t.slug));
 
   return (
+    <RailActionsProvider>
     <Routes>
       <Route
         path="/"
@@ -196,5 +198,6 @@ export default function App() {
 
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
+    </RailActionsProvider>
   );
 }

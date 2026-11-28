@@ -59,6 +59,12 @@ interface ModalUsuarioProps {
   onSubmit: (e: React.FormEvent, telasSelecionadas: number[]) => void;
 
   onCampoChange: (campo: keyof FormularioUsuario, valor: string) => void;
+
+  /**
+   * Quem está logado é administrador da empresa. Só administradores
+   * criam administradores e trocam a senha de outros usuários.
+   */
+  souAdmin?: boolean;
 }
 
 export function ModalUsuario({
@@ -72,6 +78,7 @@ export function ModalUsuario({
   telasSelecionadas,
   carregandoTelas,
   onToggleTela,
+  souAdmin = true,
 
   onClose,
   onSubmit,
@@ -159,7 +166,7 @@ export function ModalUsuario({
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
-                color: "var(--primary)",
+                color: "var(--primary-text)",
               }}
             >
               <FontAwesomeIcon
@@ -263,7 +270,8 @@ export function ModalUsuario({
               />
             </div>
 
-            {/* SENHA */}
+            {/* SENHA (na edição, só administradores trocam a senha de outra pessoa) */}
+            {(!usuarioEditando || souAdmin) && (
             <div>
               <label style={labelStyle}>Senha</label>
 
@@ -295,6 +303,7 @@ export function ModalUsuario({
                 </button>
               </div>
             </div>
+            )}
 
             {/* PERFIL */}
             <div>
@@ -307,7 +316,9 @@ export function ModalUsuario({
               >
                 <option value="USER">Usuário</option>
 
-                <option value="ADMIN">Administrador</option>
+                {(souAdmin || formulario.role === "ADMIN") && (
+                  <option value="ADMIN">Administrador</option>
+                )}
               </select>
             </div>
 
@@ -601,7 +612,7 @@ const primaryButtonStyle: React.CSSProperties = {
   borderRadius: 8,
   border: "1px solid var(--primary)",
   background: "var(--primary)",
-  color: "var(--surface)",
+  color: "var(--on-primary)",
   cursor: "pointer",
   fontSize: "var(--fs-sm)",
   fontWeight: 500,

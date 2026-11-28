@@ -496,7 +496,7 @@ export const ModalProduto: React.FC<ModalProdutoProps> = ({
               borderRadius: 10,
               border: "none",
               background: "var(--primary)",
-              color: "#fff",
+              color: "var(--on-primary)",
               cursor: "pointer",
               fontSize: "var(--fs-sm)",
               fontWeight: 600,

@@ -183,7 +183,7 @@ export const HeaderCaixa: React.FC<HeaderCaixaProps> = ({
                   style={{
                     fontSize: "var(--fs-xl)",
                     fontWeight: 600,
-                    color: "var(--primary)",
+                    color: "var(--primary-text)",
                   }}
                 >
                   {formatCurrency(totalEntradas)}

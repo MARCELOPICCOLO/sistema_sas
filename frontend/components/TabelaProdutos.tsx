@@ -217,7 +217,7 @@ export const TabelaProdutos: React.FC<TabelaProdutosProps> = ({
           style={{
             padding: "6px 12px",
             background: "var(--primary)",
-            color: "#fff",
+            color: "var(--on-primary)",
             border: "none",
             borderRadius: 8,
             cursor: "pointer",
@@ -393,7 +393,7 @@ export const TabelaProdutos: React.FC<TabelaProdutosProps> = ({
                         textAlign: "right",
                         fontSize: "var(--fs-sm)",
                         fontWeight: 600,
-                        color: "var(--primary)",
+                        color: "var(--primary-text)",
                       }}
                     >
                       {formatCurrency(p.price)}
@@ -652,7 +652,7 @@ export const TabelaProdutos: React.FC<TabelaProdutosProps> = ({
                   style={{
                     fontWeight: 600,
                     fontSize: "var(--fs-sm)",
-                    color: "var(--primary)",
+                    color: "var(--primary-text)",
                     whiteSpace: "nowrap",
                   }}
                 >

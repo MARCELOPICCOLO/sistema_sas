@@ -57,7 +57,7 @@ const TabelaGestaoEquipe: React.FC<TabelaGestaoEquipeProps> = ({
       case "MASTER":
         return {
           background: "var(--primary-soft)",
-          color: "var(--primary-hover)",
+          color: "var(--primary-text)",
           border: "var(--primary-border)",
         };
       case "ADMIN":
@@ -190,7 +190,7 @@ const TabelaGestaoEquipe: React.FC<TabelaGestaoEquipeProps> = ({
                         height: 40,
                         borderRadius: 10,
                         background: "var(--primary-soft)",
-                        color: "var(--primary)",
+                        color: "var(--primary-text)",
                         display: "flex",
                         alignItems: "center",
                         justifyContent: "center",
@@ -527,7 +527,7 @@ const TabelaGestaoEquipe: React.FC<TabelaGestaoEquipeProps> = ({
                           height: 34,
                           borderRadius: 10,
                           background: "var(--primary-soft)",
-                          color: "var(--primary)",
+                          color: "var(--primary-text)",
                           display: "flex",
                           alignItems: "center",
                           justifyContent: "center",

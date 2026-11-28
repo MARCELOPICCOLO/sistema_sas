@@ -83,6 +83,52 @@ class TeamManagementTest extends TestCase
         $this->patchJson("/api/partner-company-users/{$gerente->id}/deactivate")->assertForbidden();
     }
 
+    public function test_regular_user_only_grants_own_screens_and_cannot_reset_passwords(): void
+    {
+        $company = $this->createCompany();
+        $gerente = $this->createUser($company, 'USER', ['gestao_equipe', 'vendas']);
+        $colega = $this->createUser($company, 'USER', ['caixa']);
+        $id = fn (string $slug) => Tela::where('slug', $slug)->value('id');
+
+        $this->actingAsApi($gerente);
+
+        // A lista de telas só traz as que ele pode conceder
+        $this->getJson('/api/telas')->assertOk()->assertJsonCount(2, 'data');
+
+        $payload = ['full_name' => 'Novo', 'username' => 'novo', 'email' => 'novo@example.com', 'password' => 'segredo1', 'role' => 'USER'];
+
+        $this->postJson('/api/users', $payload + ['telas' => [$id('caixa')]])->assertForbidden();
+        $this->postJson('/api/users', $payload + ['telas' => [$id('vendas')]])->assertCreated();
+
+        $dados = ['full_name' => 'Colega', 'username' => $colega->username, 'email' => $colega->email, 'role' => 'USER'];
+
+        // Não troca senha de outra pessoa
+        $this->putJson("/api/users/{$colega->id}", $dados + ['password' => 'trocada1', 'telas' => []])->assertForbidden();
+
+        // Não concede tela que não tem
+        $this->putJson("/api/users/{$colega->id}", $dados + ['telas' => [$id('produtos')]])->assertForbidden();
+
+        // Concede a sua tela sem retirar a que está fora do seu alcance (caixa)
+        $this->putJson("/api/users/{$colega->id}", $dados + ['telas' => [$id('vendas')]])
+            ->assertOk()
+            ->assertJsonPath('tela_ids', collect([$id('vendas'), $id('caixa')])->sort()->values()->all());
+    }
+
+    public function test_admin_can_reset_passwords_and_grant_any_screen(): void
+    {
+        $company = $this->createCompany();
+        $admin = $this->createUser($company, 'ADMIN');
+        $colega = $this->createUser($company, 'USER');
+
+        $this->actingAsApi($admin);
+
+        $this->getJson('/api/telas')->assertOk()->assertJsonCount(5, 'data');
+        $this->putJson("/api/users/{$colega->id}", [
+            'full_name' => 'Colega', 'username' => $colega->username, 'email' => $colega->email,
+            'role' => 'USER', 'password' => 'trocada1', 'telas' => [Tela::where('slug', 'caixa')->value('id')],
+        ])->assertOk();
+    }
+
     public function test_cannot_manage_users_from_other_company(): void
     {
         $companyA = $this->createCompany();

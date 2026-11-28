@@ -326,7 +326,7 @@ export const TabelaGastos: React.FC<TabelaGastosProps> = ({
                     <span
                       style={{
                         fontWeight: 600,
-                        color: "var(--primary)",
+                        color: "var(--primary-text)",
                       }}
                     >
                       {formatCurrency(totalEntradasDia)}

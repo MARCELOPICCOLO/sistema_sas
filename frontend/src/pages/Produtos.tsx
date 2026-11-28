@@ -442,7 +442,7 @@ export default function Produtos() {
         <div
           style={{
             display: "grid",
-            gridTemplateColumns: "auto 1fr",
+            gridTemplateColumns: "1fr",
             height: "100%",
             background: "var(--surface-2)",
           }}
@@ -644,7 +644,7 @@ export default function Produtos() {
               icon={faBoxes}
               style={{
                 fontSize: "var(--fs-xl)",
-                color: "var(--primary)",
+                color: "var(--primary-text)",
               }}
             />
           </div>
@@ -779,7 +779,7 @@ export default function Produtos() {
                   icon={faPlus}
                   style={{
                     fontSize: "var(--fs-sm)",
-                    color: "var(--primary)",
+                    color: "var(--primary-text)",
                   }}
                 />
               </div>
@@ -1000,7 +1000,7 @@ export default function Produtos() {
                       style={{
                         fontWeight: 700,
                         fontSize: "var(--fs-md)",
-                        color: "var(--primary)",
+                        color: "var(--primary-text)",
                       }}
                     >
                       {formatCurrency(produto.price)}
@@ -1035,7 +1035,7 @@ export default function Produtos() {
                       borderRadius: 8,
                       border: "1px solid var(--primary-border)",
                       background: "var(--primary-soft)",
-                      color: "var(--primary-hover)",
+                      color: "var(--primary-text)",
                       fontSize: "var(--fs-xs)",
                       cursor: "pointer",
                       display: "flex",

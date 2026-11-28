@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Expense;
 use App\Models\Order;
 use App\Services\CurrentCompany;
+use App\Services\OrderStock;
 use App\Services\SalesImport;
 use App\Services\SalesImportTemplate;
 use Carbon\Carbon;
@@ -203,10 +204,26 @@ class OrderController extends Controller
             $attributes['total'] = $data['total'];
         }
 
-        $order->update($attributes);
+        // Ao finalizar uma comanda aberta, o estoque é baixado (ou a venda é bloqueada
+        // se faltar estoque). Comanda "não paga" já baixou o estoque ao ser finalizada.
+        $baixarEstoque = $order->status === Order::STATUS_ABERTO;
 
-        if ($hasItems) {
-            $order->recalculateTotal();
+        $erro = DB::transaction(function () use ($order, $attributes, $hasItems, $baixarEstoque) {
+            if ($baixarEstoque && $erro = OrderStock::deduct($order)) {
+                return $erro;
+            }
+
+            $order->update($attributes);
+
+            if ($hasItems) {
+                $order->recalculateTotal();
+            }
+
+            return null;
+        });
+
+        if ($erro) {
+            return $erro;
         }
 
         return response()->json([
@@ -228,7 +245,12 @@ class OrderController extends Controller
             return response()->json(['message' => 'Comanda já está cancelada'], 422);
         }
 
-        $order->update(['status' => Order::STATUS_CANCELADO]);
+        DB::transaction(function () use ($order) {
+            // Comanda já finalizada devolve ao estoque o que tinha baixado.
+            OrderStock::restore($order);
+
+            $order->update(['status' => Order::STATUS_CANCELADO]);
+        });
 
         return response()->json(['message' => 'Comanda cancelada com sucesso']);
     }

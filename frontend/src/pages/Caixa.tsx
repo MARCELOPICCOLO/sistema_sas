@@ -956,7 +956,7 @@ export default function Caixa() {
       <div
         style={{
           display: "grid",
-          gridTemplateColumns: "auto 1fr",
+          gridTemplateColumns: "1fr",
           height: "100%",
           background: "var(--surface-2)",
         }}
@@ -1062,7 +1062,7 @@ export default function Caixa() {
               icon={faWallet}
               style={{
                 fontSize: "var(--fs-xl)",
-                color: "var(--primary)",
+                color: "var(--primary-text)",
               }}
             />
           </div>
@@ -1181,7 +1181,7 @@ export default function Caixa() {
                   justifyContent: "center",
                 }}
               >
-                <FontAwesomeIcon icon={faArrowUp} style={{ color: "var(--primary)" }} />
+                <FontAwesomeIcon icon={faArrowUp} style={{ color: "var(--primary-text)" }} />
               </div>
 
               <span>Nova Saída</span>
@@ -1220,7 +1220,7 @@ export default function Caixa() {
                   justifyContent: "center",
                 }}
               >
-                <FontAwesomeIcon icon={faTags} style={{ color: "var(--primary)" }} />
+                <FontAwesomeIcon icon={faTags} style={{ color: "var(--primary-text)" }} />
               </div>
 
               <span>Categorias</span>
@@ -1259,7 +1259,7 @@ export default function Caixa() {
                   justifyContent: "center",
                 }}
               >
-                <FontAwesomeIcon icon={faFileImport} style={{ color: "var(--primary)" }} />
+                <FontAwesomeIcon icon={faFileImport} style={{ color: "var(--primary-text)" }} />
               </div>
 
               <span>Importar planilha</span>
